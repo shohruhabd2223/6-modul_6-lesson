@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDP Junior - Google Dino (Dars 6)</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+
+    <style>
+        body { font-family: 'Montserrat', sans-serif; background-color: #f8fafc; overflow: hidden; }
+        .font-mono { font-family: 'Fira Code', monospace; }
+        .text-pdp-cyan { color: #00D1D1; }
+        .bg-pdp-cyan { background-color: #00D1D1; }
+        .bg-pdp-dark { background-color: #0F172A; }
+
+        .slider-window { width: 100%; height: calc(100vh - 80px); position: relative; overflow: hidden; }
+        .slides-wrapper { display: flex; width: 100%; height: 100%; transition: transform 0.8s cubic-bezier(0.77, 0, 0.175, 1); }
+        .slide { min-width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; box-sizing: border-box; overflow-y: auto; overflow-x: hidden; position: relative;}
+
+        /* --- Dino & Atrof-muhit Animatsiyalari --- */
+        @keyframes dinoRun { 0% { background-position: 0px; } 100% { background-position: -88px; } }
+        .dino-sprite { width: 44px; height: 47px; background: url('https://raw.githubusercontent.com/wayou/t-rex-runner/master/assets/default_100_percent/100-offline-sprite.png') -1338px -2px; image-rendering: pixelated; transform: scale(2.5); transform-origin: bottom left; }
+        .dino-running { animation: dinoRun 0.2s steps(2) infinite; }
+
+        /* Dino Egilishi (Ducking) */
+        @keyframes dinoDuck { 0% { background-position: -1866px -2px; width: 59px; } 100% { background-position: -1984px -2px; width: 59px; } }
+        .dino-ducking-sprite { width: 59px; height: 47px; background: url('https://raw.githubusercontent.com/wayou/t-rex-runner/master/assets/default_100_percent/100-offline-sprite.png') -1866px -18px; image-rendering: pixelated; transform: scale(2.5); transform-origin: bottom left; animation: dinoDuck 0.2s steps(2) infinite;}
+
+        @keyframes groundMove { from { background-position: 0 0; } to { background-position: -600px 0; } }
+        .moving-ground { background: url('https://raw.githubusercontent.com/wayou/t-rex-runner/master/assets/default_100_percent/100-offline-sprite.png') 0 -54px; height: 12px; width: 100%; animation: groundMove 2s linear infinite; }
+
+        /* Kaktuslar */
+        .cactus-small-1 { width: 17px; height: 35px; background: url('https://raw.githubusercontent.com/wayou/t-rex-runner/master/assets/default_100_percent/100-offline-sprite.png') -446px -2px; image-rendering: pixelated; transform: scale(2.5); transform-origin: bottom center; }
+        .cactus-small-2 { width: 34px; height: 35px; background: url('https://raw.githubusercontent.com/wayou/t-rex-runner/master/assets/default_100_percent/100-offline-sprite.png') -480px -2px; image-rendering: pixelated; transform: scale(2.5); transform-origin: bottom center; }
+        .cactus-big { width: 25px; height: 50px; background: url('https://raw.githubusercontent.com/wayou/t-rex-runner/master/assets/default_100_percent/100-offline-sprite.png') -652px -2px; image-rendering: pixelated; transform: scale(2.5); transform-origin: bottom center; }
+
+        /* Qush (Pterodactyl) */
+        @keyframes birdFly { 0% { background-position: -260px -2px; } 100% { background-position: -352px -2px; } }
+        @keyframes birdMove { 0% { transform: scale(2) translateX(400px); } 100% { transform: scale(2) translateX(-200px); } }
+        .bird-sprite { width: 46px; height: 40px; background: url('https://raw.githubusercontent.com/wayou/t-rex-runner/master/assets/default_100_percent/100-offline-sprite.png') -260px -2px; image-rendering: pixelated; transform-origin: center; animation: birdFly 0.4s steps(2) infinite; }
+        .bird-obstacle { position: absolute; animation: birdMove 4s linear infinite; z-index: 20;}
+
+        /* Qor yog'ishi */
+        @keyframes snow { 0% { background-position: 0px 0px, 0px 0px, 0px 0px; } 100% { background-position: 500px 1000px, 400px 400px, 300px 300px; } }
+        .snow-overlay {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 10; pointer-events: none; opacity: 0; transition: opacity 1s;
+            background-image:
+                radial-gradient(4px 4px at 100px 50px, #fff, transparent),
+                radial-gradient(6px 6px at 200px 150px, #fff, transparent),
+                radial-gradient(3px 3px at 300px 250px, #fff, transparent),
+                radial-gradient(4px 4px at 400px 350px, #fff, transparent),
+                radial-gradient(6px 6px at 500px 100px, #fff, transparent),
+                radial-gradient(3px 3px at 50px 200px, #fff, transparent),
+                radial-gradient(4px 4px at 150px 300px, #fff, transparent),
+                radial-gradient(6px 6px at 250px 400px, #fff, transparent),
+                radial-gradient(3px 3px at 350px 500px, #fff, transparent);
+            background-size: 600px 600px; animation: snow 10s linear infinite;
+        }
+
+        /* Tungi rejim effekti */
+        .night-mode { background-color: #1a1a2e !important; color: white !important; transition: background-color 1s ease; }
+        .night-mode .moving-ground { filter: invert(1); }
+        .night-mode .dino-sprite, .night-mode .cactus-small-1, .night-mode .cactus-big, .night-mode .bird-sprite { filter: invert(1); }
+        .moon { position: absolute; top: 30px; right: 40px; width: 60px; height: 60px; border-radius: 50%; box-shadow: 15px 15px 0 0 #facc15; opacity: 0; transition: opacity 1s; }
+
+        /* --- UI Elementlar --- */
+        .code-container { background: #1e1e1e; border-radius: 16px; padding: 1.2rem; position: relative; border: 1px solid #334155; box-shadow: 0 20px 40px rgba(0,0,0,0.4); width: 100%; max-width: 850px; }
+        .code-header { position: absolute; top: 0; left: 0; right: 0; height: 35px; background: #334155; border-radius: 16px 16px 0 0; display: flex; align-items: center; padding: 0 15px; gap: 8px; justify-content: space-between; z-index: 5;}
+        .dot-group { display: flex; gap: 8px; }
+        .dot { width: 12px; height: 12px; border-radius: 50%; }
+        .copy-btn { color: #cbd5e1; font-size: 11px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 6px; font-weight: 800; background: rgba(255,255,255,0.08); padding: 3px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); z-index: 10;}
+        .copy-btn:hover { color: #00D1D1; background: rgba(0,209,209,0.15); border-color: #00D1D1; }
+
+        .pygame-window { width: 500px; height: 350px; background: #fff; border: 8px solid #1e293b; border-radius: 24px; position: relative; overflow: hidden; box-shadow: 0 30px 60px -12px rgba(0,0,0,0.4); }
+        .window-bar { background: #1e293b; height: 28px; width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 0 12px; color: white; font-size: 10px; font-weight: bold; position: relative; z-index: 30;}
+
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(50px); } to { opacity: 1; transform: translateX(0); } }
+        .reveal-item { animation: slideInRight 0.6s ease-out forwards; }
+
+        .independent-work { border: 3px dashed #ef4444; background: rgba(239, 68, 68, 0.05); padding: 2.5rem; border-radius: 32px; position: relative; }
+        .independent-badge { position: absolute; top: -15px; left: 30px; background: #ef4444; color: #fff; font-weight: 900; padding: 6px 18px; border-radius: 10px; font-size: 12px; text-transform: uppercase; box-shadow: 0 5px 15px rgba(239,68,68,0.3); }
+
+        /* Keyboard Key UI */
+        .key-btn { background: #f8fafc; border: 2px solid #cbd5e1; border-bottom-width: 6px; border-radius: 12px; padding: 10px 20px; font-weight: 900; color: #475569; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 5px 0 #cbd5e1; transition: all 0.1s; }
+        .key-btn.active { transform: translateY(4px); box-shadow: 0 1px 0 #cbd5e1; border-bottom-width: 2px; background: #e2e8f0;}
+    </style>
+</head>
+<body class="flex flex-col h-screen overflow-hidden">
+
+    <!-- Header -->
+    <div class="fixed top-6 left-8 z-[100] flex items-center gap-4">
+        <div class="w-14 h-14 bg-pdp-dark rounded-2xl flex items-center justify-center shadow-2xl border border-white/10">
+            <div class="w-10 h-5 bg-pdp-cyan rounded-full flex items-center justify-center">
+                <span class="text-[11px] text-pdp-dark font-black tracking-tighter">>_</span>
+            </div>
+        </div>
+        <div class="flex flex-col">
+            <span class="text-pdp-dark font-black text-2xl tracking-tighter leading-none shadow-white drop-shadow-md bg-white/50 backdrop-blur-sm px-2 rounded-md">PDP JUNIOR</span>
+            <span class="text-pdp-cyan font-bold text-xs tracking-[0.2em] leading-none uppercase drop-shadow-md bg-white/50 backdrop-blur-sm px-2 rounded-md mt-1">Dino Project</span>
+        </div>
+    </div>
+
+    <!-- Nav -->
+    <header class="h-[80px] w-full flex items-center justify-end px-12 bg-white/60 backdrop-blur-xl z-50 shrink-0 border-b border-gray-100 absolute top-0">
+        <div class="flex gap-4 items-center">
+            <button id="btn-prev" class="w-12 h-12 rounded-full border-2 border-gray-100 text-gray-400 hover:border-pdp-cyan hover:text-pdp-cyan flex items-center justify-center transition-all bg-white shadow-md"><i class="fas fa-chevron-left"></i></button>
+            <div class="bg-gray-100 px-5 py-2 rounded-full min-w-[90px] text-center border border-gray-200">
+                <span id="slide-counter" class="text-sm font-black text-pdp-dark font-mono">01 / 19</span>
+            </div>
+            <button id="btn-next" class="w-12 h-12 rounded-full bg-pdp-dark text-pdp-cyan shadow-2xl flex items-center justify-center hover:scale-105 transition-all"><i class="fas fa-chevron-right"></i></button>
+        </div>
+    </header>
+
+    <main class="slider-window" id="touchArea" style="margin-top: 80px;">
+        <div class="slides-wrapper" id="slidesWrapper">
+
+            <!-- Slide 1: Welcome -->
+            <div class="slide bg-pdp-cyan">
+                <div class="max-w-4xl text-center">
+                    <div class="relative inline-block mb-12">
+                        <div class="absolute -inset-12 bg-white/20 rounded-full blur-3xl animate-pulse"></div>
+                        <div class="dino-sprite dino-running scale-[5] mx-auto relative z-10" style="transform: scale(4);"></div>
+                    </div>
+                    <h1 class="text-7xl md:text-8xl font-black text-pdp-dark tracking-tighter mb-4 leading-none uppercase">Google Dino</h1>
+                    <h2 class="text-4xl font-black text-white tracking-widest uppercase mb-8">(2-qism)</h2>
+                    <div class="flex items-center justify-center gap-4 mt-8">
+                        <span class="px-12 py-5 bg-pdp-dark text-pdp-cyan font-black rounded-full text-4xl uppercase tracking-[0.3em] shadow-2xl">Dars 6</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 2: Main Loop Recap -->
+            <div class="slide bg-white">
+                <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <div class="pygame-window border-[10px] border-pdp-dark shadow-2xl w-full">
+                        <div class="window-bar"><span>pygame window</span><i class="fas fa-times text-red-500"></i></div>
+                        <div class="p-6 font-black text-gray-800 text-xl flex justify-between"><span>Score: 0</span><span>Level: 1</span></div>
+                        <div class="absolute inset-0 flex items-center justify-center z-10">
+                            <h2 class="text-4xl font-black text-pdp-dark bg-white/80 px-6 py-2 rounded-xl border-2 border-pdp-dark animate-pulse">Level 1</h2>
+                        </div>
+                        <div class="absolute bottom-16 left-16 dino-sprite dino-running z-20"></div>
+                        <div class="absolute bottom-16 w-full px-2 z-10"><div class="moving-ground border-t-2 border-gray-400"></div></div>
+                    </div>
+                    <div>
+                        <h2 class="text-3xl font-black text-pdp-dark mb-6">Asosiy sikl va Level yozuvi</h2>
+                        <div class="code-container !max-w-full">
+                            <div class="code-header"><div class="dot-group"><div class="dot bg-red-500"></div><div class="dot bg-yellow-500"></div><div class="dot bg-green-500"></div></div><div class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i></div></div>
+                            <pre class="mt-4 overflow-hidden text-sm"><code class="language-python">level = 1
+start_time = pygame.time.get_ticks() # O'yin boshlanish vaqti
+running = True
+
+while running:
+    clock.tick(30)
+    window.fill("white")
+    score_text(window, 10, 10, score)
+
+    # Yer va bulutlarni chizish
+    window.blit(land_image, (land_x, 450))
+    window.blit(cloud_image, (cloud_x, 100))
+
+    dino_group.draw(window)
+    cactus_group.draw(window)
+
+    # Dastlabki 2 soniyada yozuv chiqarish
+    current_time = pygame.time.get_ticks()
+    if current_time - start_time <= 2000:
+        # 'Level 1' yozuvini chizish kodi...</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3: Point 1 - Random Cactus Concept -->
+            <div class="slide bg-slate-50">
+                <div class="max-w-4xl text-center w-full">
+                    <div class="inline-flex items-center justify-center w-20 h-20 bg-pdp-dark rounded-full text-pdp-cyan text-4xl font-black shadow-xl mb-8">1</div>
+                    <h2 class="text-5xl font-black text-pdp-dark mb-12">Kaktuslar <span class="text-pdp-cyan underline">random</span> ko'rinishida chiqsin</h2>
+
+                    <div class="flex justify-center gap-12 mb-12">
+                        <div class="bg-white p-8 rounded-3xl shadow-xl border-2 border-gray-100 flex flex-col items-center">
+                            <div class="h-20 flex items-end mb-4"><div class="cactus-small-1 scale-[3]"></div></div>
+                            <span class="font-bold text-gray-500 bg-gray-100 px-4 py-1 rounded-full">Type 1</span>
+                        </div>
+                        <div class="bg-white p-8 rounded-3xl shadow-xl border-2 border-gray-100 flex flex-col items-center">
+                            <div class="h-20 flex items-end mb-4"><div class="cactus-small-2 scale-[3] ml-4"></div></div>
+                            <span class="font-bold text-gray-500 bg-gray-100 px-4 py-1 rounded-full">Type 2</span>
+                        </div>
+                        <div class="bg-white p-8 rounded-3xl shadow-xl border-2 border-gray-100 flex flex-col items-center">
+                            <div class="h-20 flex items-end mb-4"><div class="cactus-big scale-[3]"></div></div>
+                            <span class="font-bold text-gray-500 bg-gray-100 px-4 py-1 rounded-full">Type 3</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 4: Point 1 - Cactus Code -->
+            <div class="slide bg-pdp-dark">
+                <div class="max-w-4xl w-full">
+                    <h2 class="text-4xl font-black text-white mb-8">Kaktus klassini yangilash</h2>
+                    <div class="code-container">
+                        <div class="code-header"><div class="dot-group"><div class="dot bg-red-500"></div><div class="dot bg-yellow-500"></div><div class="dot bg-green-500"></div></div><div class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i> Nusxa olish</div></div>
+                        <pre class="mt-6 overflow-hidden"><code class="language-python">class Cactus(pygame.sprite.Sprite):
+    def __init__(self, x, y, type):
+        super().__init__()
+
+        if type == 1:
+            self.image = pygame.image.load("pictures/SmallCactus1.png").convert_alpha()
+        elif type == 2:
+            self.image = pygame.image.load("pictures/SmallCactus2.png").convert_alpha()
+        elif type == 3:
+            self.image = pygame.image.load("pictures/SmallCactus3.png").convert_alpha()
+
+        self.rect = self.image.get_rect()
+        self.rect.topleft = (x, y)
+        self.passed = False</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 5: Mustaqil Ish - Birds -->
+            <div class="slide bg-white">
+                <div class="max-w-4xl w-full independent-work">
+                    <div class="independent-badge">Mustaqil ish</div>
+                    <h2 class="text-4xl font-black text-red-600 mb-6">Qushlar (Pterodactyl)</h2>
+                    <p class="text-2xl text-gray-700 font-bold mb-8">"Qushlar xuddi kaktuslar singari chiqsin"</p>
+
+                    <div class="pygame-window mx-auto border-red-200">
+                        <div class="window-bar !bg-red-500"><span>pygame window</span></div>
+                        <div class="p-6 font-black text-gray-800">Score: 0</div>
+                        <div class="absolute bottom-16 left-16 dino-sprite dino-running z-10"></div>
+
+                        <!-- Bird animation -->
+                        <div class="bird-obstacle" style="top: 150px;">
+                            <div class="bird-sprite"></div>
+                        </div>
+
+                        <div class="absolute bottom-16 w-full px-2"><div class="moving-ground border-t-2 border-gray-400"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 6: Mustaqil Ish - Random Mix -->
+            <div class="slide bg-slate-50">
+                <div class="max-w-4xl w-full independent-work !border-orange-400 !bg-orange-50">
+                    <div class="independent-badge !bg-orange-500">Mustaqil ish</div>
+                    <h2 class="text-4xl font-black text-orange-600 mb-6">Aralash To'siqlar</h2>
+                    <p class="text-2xl text-gray-700 font-bold mb-8">"Qushlar va kaktuslar ham navbati bilan random ko'rinishida chiqsin"</p>
+
+                    <div class="bg-white p-8 rounded-[2rem] shadow-xl border-2 border-orange-100 flex items-center justify-between">
+                        <div class="text-center">
+                            <div class="text-5xl mb-4 text-green-500"><i class="fas fa-random"></i></div>
+                            <span class="font-mono font-black text-xl bg-gray-100 px-4 py-2 rounded-lg">random.choice()</span>
+                        </div>
+                        <i class="fas fa-arrow-right text-3xl text-gray-300 mx-4"></i>
+                        <div class="flex gap-6">
+                            <div class="w-20 h-20 bg-gray-50 rounded-2xl border flex items-center justify-center"><div class="cactus-small-1 scale-[2]"></div></div>
+                            <div class="w-20 h-20 bg-gray-50 rounded-2xl border flex items-center justify-center"><div class="cactus-big scale-[1.5]"></div></div>
+                            <div class="w-20 h-20 bg-gray-50 rounded-2xl border flex items-center justify-center"><div class="bird-sprite scale-[1.2]"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 7: Point 2 - Ducking Concept -->
+            <div class="slide bg-pdp-cyan text-pdp-dark">
+                <div class="max-w-5xl text-center w-full">
+                    <div class="inline-flex items-center justify-center w-24 h-24 bg-white rounded-[2rem] text-pdp-cyan text-6xl font-black shadow-2xl mb-10 transform -rotate-6">2</div>
+                    <h2 class="text-6xl font-black mb-12 uppercase tracking-tighter">Dinoga pastga egilish imkoniyatini qo'shing</h2>
+
+                    <div class="pygame-window mx-auto border-white border-[12px] shadow-2xl bg-white">
+                        <div class="window-bar !bg-pdp-dark"><span>pygame window</span><i class="fas fa-times text-red-500"></i></div>
+                        <div class="absolute bottom-16 left-20 dino-ducking-sprite z-10" style="transform: scale(2.5) translateY(5px);"></div>
+
+                        <!-- Bird flying overhead -->
+                        <div class="bird-obstacle" style="top: 180px; animation-duration: 2s;">
+                            <div class="bird-sprite"></div>
+                        </div>
+
+                        <div class="absolute bottom-16 w-full px-2"><div class="moving-ground border-t-2 border-gray-400"></div></div>
+
+                        <div class="absolute top-10 right-10 flex gap-2">
+                            <div class="key-btn text-xl"><i class="fas fa-arrow-down text-pdp-cyan"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 8: Ducking Init Code -->
+            <div class="slide bg-white">
+                <div class="max-w-5xl w-full">
+                    <h2 class="text-4xl font-black text-pdp-dark mb-8"><i class="fas fa-cogs text-pdp-cyan mr-3"></i>Dino klassi: O'zgaruvchilar</h2>
+                    <div class="code-container !max-w-full">
+                        <div class="code-header"><div class="dot-group"><div class="dot bg-red-500"></div><div class="dot bg-yellow-500"></div><div class="dot bg-green-500"></div></div><div class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i> Nusxa olish</div></div>
+                        <pre class="mt-6 overflow-hidden text-sm"><code class="language-python">class Dino(pygame.sprite.Sprite):
+    def __init__(self, x, y):
+        pygame.sprite.Sprite.__init__(self)
+
+        self.ducking = False     # Dino egilgan yoki yo'qligini bildiruvchi flag
+        self.default_y = y       # Tik holatdagi Y koordinatasi
+        self.duck_y = y + 20     # Egilgan holatdagi Y koordinatasi
+        self.duck_images = []
+
+        # Egilgan rasmlarni yuklash
+        for number in range(1, 3):
+            photo = pygame.image.load(f'pictures/Dino/dino_duck{number}.png').convert_alpha()
+            photo = pygame.transform.scale(photo, (87, 50)) # Egilgan holat o'lchami
+            self.duck_images.append(photo)</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 9: Ducking Update Code -->
+            <div class="slide bg-slate-50">
+                <div class="max-w-5xl w-full">
+                    <h2 class="text-4xl font-black text-pdp-dark mb-8"><i class="fas fa-sync-alt text-pdp-cyan mr-3"></i>Dino klassi: Update funksiyasi</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <div class="code-container !w-full">
+                            <div class="code-header"><div class="dot-group"><div class="dot bg-red-500"></div><div class="dot bg-yellow-500"></div></div></div>
+                            <pre class="mt-6 overflow-hidden text-sm"><code class="language-python">def update(self):
+    # Egilish holatini boshqarish
+    if self.ducking and not self.jumping:
+        # Faqat egilayotgan bo'lsa
+        self.image = self.duck_images[self.index]
+        self.rect.centery = self.duck_y
+
+    elif not self.jumping:
+        # Tik holatga qaytarish
+        self.image = self.images[self.index]
+        self.rect.centery = self.default_y</code></pre>
+                        </div>
+
+                        <div class="space-y-6">
+                            <div class="bg-white p-6 rounded-3xl border-2 border-gray-200 shadow-md flex items-center gap-6">
+                                <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center overflow-hidden"><div class="dino-ducking-sprite scale-[1.5]"></div></div>
+                                <div><h4 class="font-black text-xl">Ducking = True</h4><p class="text-sm text-gray-500">Rasmlar o'zgaradi, Y pastlaydi (+20)</p></div>
+                            </div>
+                            <div class="bg-white p-6 rounded-3xl border-2 border-gray-200 shadow-md flex items-center gap-6">
+                                <div class="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center overflow-hidden"><div class="dino-sprite scale-[1.5]"></div></div>
+                                <div><h4 class="font-black text-xl">Ducking = False</h4><p class="text-sm text-gray-500">Oddiy rasmlar, Y asl holiga qaytadi</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 10: Keyboard Logic -->
+            <div class="slide bg-pdp-dark">
+                <div class="max-w-5xl w-full">
+                    <h2 class="text-4xl font-black text-white mb-4">Tugmalarni boshqarish</h2>
+                    <p class="text-pdp-cyan mb-8 text-xl font-semibold">Dinoni asosiy papkamizga chaqirib, ushbu komandani yozamiz:</p>
+
+                    <div class="flex flex-col md:flex-row gap-10">
+                        <div class="flex-1 code-container border-pdp-cyan/30">
+                            <pre class="mt-4"><code class="language-python">keys = pygame.key.get_pressed()
+
+if keys[pygame.K_DOWN]:
+    if not dino.jumping:
+        dino.ducking = True
+else:
+    dino.ducking = False
+
+if not dino.ducking and not dino.jumping and keys[pygame.K_UP]:
+    dino.jumping = True</code></pre>
+                        </div>
+
+                        <div class="w-full md:w-64 flex flex-col items-center justify-center gap-6 bg-white/5 rounded-3xl p-8 border border-white/10">
+                            <div class="grid grid-cols-3 gap-3">
+                                <div class="col-start-2 key-btn bg-white/10 border-white/20 text-white !shadow-[0_5px_0_rgba(255,255,255,0.2)]"><i class="fas fa-arrow-up"></i></div>
+                                <div class="col-start-1 key-btn bg-white/10 border-white/20 text-white !shadow-[0_5px_0_rgba(255,255,255,0.2)]"><i class="fas fa-arrow-left"></i></div>
+                                <div class="key-btn active bg-pdp-cyan border-pdp-cyan text-pdp-dark !shadow-[0_1px_0_#008b8b]"><i class="fas fa-arrow-down"></i></div>
+                                <div class="key-btn bg-white/10 border-white/20 text-white !shadow-[0_5px_0_rgba(255,255,255,0.2)]"><i class="fas fa-arrow-right"></i></div>
+                            </div>
+                            <span class="text-center font-bold text-gray-400 text-sm">pygame.K_DOWN<br>bosilganda</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 11: Point 3 - Bird Collision -->
+            <div class="slide bg-red-50">
+                <div class="max-w-4xl text-center w-full">
+                    <div class="inline-flex items-center justify-center w-20 h-20 bg-red-500 rounded-full text-white text-4xl font-black shadow-xl mb-8">3</div>
+                    <h2 class="text-5xl font-black text-pdp-dark mb-12">Dino qushga tegib ketsa, <span class="text-red-500 border-b-4 border-red-500 pb-2">o'yin tugasin</span></h2>
+
+                    <div class="pygame-window mx-auto border-red-500 shadow-[0_0_50px_rgba(239,68,68,0.3)]">
+                        <div class="window-bar !bg-red-600"><span>Collision Event</span></div>
+                        <div class="absolute inset-0 bg-red-500/10 z-0"></div>
+                        <div class="absolute bottom-16 left-32 dino-sprite transform rotate-12 filter grayscale z-10"></div>
+                        <div class="absolute bottom-24 left-40 bird-sprite z-20"></div>
+
+                        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30">
+                            <div class="bg-red-600 text-white font-black text-5xl px-8 py-4 rounded-2xl shadow-2xl border-4 border-white transform -rotate-6 animate-pulse uppercase">Game Over</div>
+                        </div>
+
+                        <div class="absolute bottom-16 w-full px-2"><div class="moving-ground border-t-2 border-red-300"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 12: Point 4 - Bird Movement -->
+            <div class="slide bg-blue-50">
+                <div class="max-w-4xl text-center w-full">
+                    <div class="inline-flex items-center justify-center w-20 h-20 bg-blue-500 rounded-full text-white text-4xl font-black shadow-xl mb-8">4</div>
+                    <h2 class="text-4xl font-black text-pdp-dark mb-12">Qushga tepaga va pastga harakatlanish imkoniyati qo'shing</h2>
+
+                    <div class="flex justify-center items-center gap-16 relative h-64 bg-white rounded-[3rem] border-4 border-blue-100 shadow-inner overflow-hidden">
+                        <!-- Up bird -->
+                        <div class="flex flex-col items-center gap-4">
+                            <span class="font-black text-blue-500 text-xl"><i class="fas fa-arrow-up mr-2"></i>Y: 150</span>
+                            <div class="bird-sprite scale-[2]"></div>
+                            <span class="text-gray-400 text-sm font-bold">Dino ostidan o'tadi</span>
+                        </div>
+
+                        <div class="w-1 h-32 bg-gray-200 rounded-full relative">
+                            <div class="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 bg-white px-3 py-1 text-xs font-bold text-gray-400 rounded-full border">Y</div>
+                        </div>
+
+                        <!-- Down bird -->
+                        <div class="flex flex-col items-center gap-4 mt-20">
+                            <div class="bird-sprite scale-[2]"></div>
+                            <span class="font-black text-blue-500 text-xl"><i class="fas fa-arrow-down mr-2"></i>Y: 220</span>
+                            <span class="text-gray-400 text-sm font-bold">Dino sakrashi kerak</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 13: Mustaqil ish - Big Cactus -->
+            <div class="slide bg-white">
+                <div class="max-w-4xl w-full independent-work !border-green-500 !bg-green-50">
+                    <div class="independent-badge !bg-green-500">Mustaqil ish</div>
+                    <h2 class="text-4xl font-black text-green-700 mb-6">Katta Kaktuslar</h2>
+                    <p class="text-2xl text-gray-700 font-bold mb-8">"Kaktuslarning turi katta bo'lsin"</p>
+
+                    <div class="flex items-end justify-center gap-12 h-48 border-b-4 border-gray-800 pb-2">
+                        <div class="flex flex-col items-center gap-4">
+                            <div class="cactus-small-1 scale-[3] transform origin-bottom"></div>
+                            <span class="text-gray-400 font-bold text-sm">Oldingi</span>
+                        </div>
+                        <i class="fas fa-chevron-right text-4xl text-gray-300 mb-8"></i>
+                        <div class="flex flex-col items-center gap-4">
+                            <div class="cactus-big scale-[3.5] transform origin-bottom drop-shadow-lg"></div>
+                            <span class="text-green-600 font-black text-lg bg-green-100 px-4 py-1 rounded-full">Yangi</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 14: Mustaqil Ish - Night Mode -->
+            <div class="slide bg-slate-900">
+                <div class="max-w-5xl w-full independent-work !border-indigo-500 !bg-transparent border-dashed">
+                    <div class="independent-badge !bg-indigo-500">Mustaqil ish</div>
+                    <h2 class="text-4xl font-black text-white mb-6">Tungi Rejim</h2>
+                    <p class="text-2xl text-indigo-300 font-bold mb-8">"Dastur orqa fonini shu holatga keltiramiz"</p>
+
+                    <div class="pygame-window mx-auto border-indigo-900 night-mode">
+                        <div class="window-bar !bg-black"><span>pygame window</span></div>
+                        <div class="p-6 font-black text-white flex justify-between"><span>Score: 150</span><span class="text-yellow-400">Level: 2</span></div>
+
+                        <div class="moon"></div>
+                        <div class="absolute top-10 left-20 text-white/50 text-xs">★</div>
+                        <div class="absolute top-24 left-60 text-white/50 text-lg">★</div>
+                        <div class="absolute top-16 right-40 text-white/50 text-sm">★</div>
+
+                        <div class="absolute bottom-16 left-16 dino-sprite dino-running z-10"></div>
+                        <div class="absolute bottom-16 right-32 cactus-small-2 scale-[1.5] z-10"></div>
+                        <div class="absolute bottom-16 w-full px-2"><div class="moving-ground border-t-2 border-gray-700"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 15: Point 5 - Snow & Win -->
+            <div class="slide bg-sky-50">
+                <div class="max-w-4xl text-center w-full">
+                    <div class="inline-flex items-center justify-center w-20 h-20 bg-sky-500 rounded-full text-white text-4xl font-black shadow-xl mb-8">5</div>
+                    <h2 class="text-5xl font-black text-pdp-dark mb-12">Qor animatsiyasini qo'shamiz</h2>
+
+                    <div class="pygame-window mx-auto border-sky-300 shadow-[0_20px_60px_rgba(14,165,233,0.2)] bg-[#87CEEB] overflow-hidden">
+                        <div class="window-bar !bg-sky-700"><span>pygame window</span></div>
+
+                        <!-- Snow Effect -->
+                        <div class="snow-overlay opacity-100 block"></div>
+
+                        <div class="p-6 font-black text-white text-left drop-shadow-md">Score: 200</div>
+
+                        <div class="absolute inset-0 flex flex-col items-center justify-center z-30">
+                            <h2 class="text-5xl font-black text-white drop-shadow-[0_5px_5px_rgba(0,0,0,0.5)] mb-6">Siz yutdingiz!</h2>
+                            <button class="bg-yellow-400 hover:bg-yellow-300 text-gray-900 font-black px-10 py-4 rounded-full text-2xl shadow-xl transition transform hover:scale-105 border-4 border-white">NEXT <i class="fas fa-play ml-2"></i></button>
+                        </div>
+
+                        <div class="absolute bottom-16 left-16 dino-sprite z-10 filter brightness-110"></div>
+                        <div class="absolute bottom-16 w-full px-2"><div class="moving-ground border-t-2 border-white opacity-80" style="filter: brightness(2);"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 16: Mustaqil ish - Next Level -->
+            <div class="slide bg-white">
+                <div class="max-w-4xl w-full independent-work !border-yellow-400 !bg-yellow-50">
+                    <div class="independent-badge !bg-yellow-500 !text-gray-900">Mustaqil ish</div>
+                    <h2 class="text-4xl font-black text-yellow-700 mb-6">Level UP</h2>
+                    <p class="text-2xl text-gray-700 font-bold mb-10">"Tugmani bosganda keyingi levelga o'tsin"</p>
+
+                    <div class="flex items-center justify-center gap-8">
+                        <div class="bg-white p-6 rounded-2xl shadow-md text-center border">
+                            <h4 class="font-black text-gray-500 mb-2">Level 1</h4>
+                            <div class="text-3xl text-pdp-cyan"><i class="fas fa-sun"></i></div>
+                        </div>
+
+                        <div class="flex flex-col items-center gap-2">
+                            <button class="bg-yellow-400 text-gray-900 font-black px-6 py-2 rounded-full shadow-lg border-2 border-white hover:scale-110 transition"><i class="fas fa-mouse-pointer mr-2"></i>Click</button>
+                            <i class="fas fa-arrow-right text-gray-300 text-2xl"></i>
+                        </div>
+
+                        <div class="bg-slate-800 p-6 rounded-2xl shadow-md text-center border border-slate-700">
+                            <h4 class="font-black text-gray-400 mb-2">Level 2</h4>
+                            <div class="text-3xl text-yellow-400"><i class="fas fa-moon"></i></div>
+                        </div>
+
+                        <div class="flex flex-col items-center gap-2">
+                            <button class="bg-sky-400 text-white font-black px-6 py-2 rounded-full shadow-lg border-2 border-white hover:scale-110 transition"><i class="fas fa-mouse-pointer mr-2"></i>Click</button>
+                            <i class="fas fa-arrow-right text-gray-300 text-2xl"></i>
+                        </div>
+
+                        <div class="bg-sky-100 p-6 rounded-2xl shadow-md text-center border border-sky-200">
+                            <h4 class="font-black text-sky-600 mb-2">Level 3</h4>
+                            <div class="text-3xl text-white drop-shadow-md"><i class="fas fa-snowflake"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 17: Finish Game Code -->
+            <div class="slide bg-pdp-dark text-white">
+                <div class="max-w-4xl w-full">
+                    <h2 class="text-5xl font-black mb-8 text-pdp-cyan border-b-2 border-white/10 pb-4 inline-block">O'yinni yakunlash</h2>
+                    <p class="text-xl text-gray-400 mb-8">Barcha kodlarni birlashtirganimizdan so'ng, asosiy sikl shunday ko'rinish oladi:</p>
+
+                    <div class="code-container !max-w-full">
+                        <div class="code-header"><div class="dot-group"><div class="dot bg-red-500"></div><div class="dot bg-yellow-500"></div><div class="dot bg-green-500"></div></div><div class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i> Nusxa olish</div></div>
+                        <pre class="mt-4 overflow-hidden text-xs sm:text-sm"><code class="language-python">level_completed = False
+level = 1
+start_time = pygame.time.get_ticks()
+
+running = True
+while running:
+    clock.tick(30)
+    window.fill("white")
+    score_text(window, 10, 10, score)
+
+    window.blit(land_image, (land_x, 450))
+    window.blit(cloud_image, (cloud_x, 100))
+
+    dino_group.draw(window)
+    cactus_group.draw(window)
+
+    current_time = pygame.time.get_ticks()
+    if current_time - start_time <= 2000:
+        # 1-level yozuvini chiqarish</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 18: Homework Intro -->
+            <div class="slide bg-pdp-cyan">
+                <div class="mb-12 relative">
+                    <i class="fas fa-laptop-code text-9xl text-pdp-dark animate-bounce"></i>
+                    <div class="absolute -inset-10 bg-white/20 blur-3xl rounded-full"></div>
+                </div>
+                <h1 class="text-9xl font-black tracking-tighter uppercase mb-6 text-pdp-dark drop-shadow-lg">Homework</h1>
+                <p class="text-3xl text-white font-mono tracking-[0.4em] uppercase font-black">Uyga vazifalar</p>
+            </div>
+
+            <!-- Slide 19: Homework Tasks & Outro -->
+            <div class="slide bg-white">
+                <div class="max-w-5xl w-full">
+                    <h2 class="text-4xl font-black text-pdp-dark mb-10 border-b-8 border-pdp-cyan pb-4 inline-block uppercase tracking-tight">Uyga vazifalar ro'yxati</h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-12">
+                        <div class="flex items-center gap-6 p-6 bg-gray-50 rounded-[2rem] border-2 border-gray-100 hover:border-red-400 hover:scale-[1.02] transition-all shadow-sm">
+                            <span class="w-12 h-12 bg-red-500 text-white rounded-xl flex items-center justify-center font-black text-xl shrink-0">1</span>
+                            <p class="text-lg font-black text-gray-700 leading-tight">Qushlarni kaktuslar kabi <span class="text-red-500">random</span> chiqarish;</p>
+                        </div>
+                        <div class="flex items-center gap-6 p-6 bg-gray-50 rounded-[2rem] border-2 border-gray-100 hover:border-orange-400 hover:scale-[1.02] transition-all shadow-sm">
+                            <span class="w-12 h-12 bg-orange-500 text-white rounded-xl flex items-center justify-center font-black text-xl shrink-0">2</span>
+                            <p class="text-lg font-black text-gray-700 leading-tight">Qushlar va Kaktuslarni aralashtirib chiqarish;</p>
+                        </div>
+                        <div class="flex items-center gap-6 p-6 bg-gray-50 rounded-[2rem] border-2 border-gray-100 hover:border-green-500 hover:scale-[1.02] transition-all shadow-sm">
+                            <span class="w-12 h-12 bg-green-500 text-white rounded-xl flex items-center justify-center font-black text-xl shrink-0">3</span>
+                            <p class="text-lg font-black text-gray-700 leading-tight"><span class="text-green-600">Katta kaktuslar</span> rasmlarini loyihaga qo'shish;</p>
+                        </div>
+                        <div class="flex items-center gap-6 p-6 bg-gray-50 rounded-[2rem] border-2 border-gray-100 hover:border-indigo-500 hover:scale-[1.02] transition-all shadow-sm">
+                            <span class="w-12 h-12 bg-indigo-500 text-white rounded-xl flex items-center justify-center font-black text-xl shrink-0">4</span>
+                            <p class="text-lg font-black text-gray-700 leading-tight">Orqa fonni <span class="text-indigo-600">tungi rejim</span> ko'rinishiga keltirish;</p>
+                        </div>
+                        <div class="md:col-span-2 flex items-center gap-6 p-6 bg-gray-50 rounded-[2rem] border-2 border-gray-100 hover:border-yellow-400 hover:scale-[1.02] transition-all shadow-sm">
+                            <span class="w-12 h-12 bg-yellow-400 text-gray-900 rounded-xl flex items-center justify-center font-black text-xl shrink-0">5</span>
+                            <p class="text-lg font-black text-gray-700 leading-tight">Tugma bosilganda (NEXT) <span class="text-yellow-600">keyingi levelga o'tish</span> mantig'ini yozish.</p>
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <h1 class="text-6xl md:text-7xl font-black text-pdp-dark mb-6 leading-none uppercase tracking-tighter">Mavzu shulardan iborat edi</h1>
+                        <p class="text-3xl font-black text-pdp-cyan mb-10 italic underline decoration-pdp-dark decoration-4 underline-offset-8">Savollar bormi?</p>
+                        <div class="flex gap-8 justify-center">
+                            <div class="w-16 h-16 bg-pdp-dark rounded-2xl flex items-center justify-center text-3xl text-pdp-cyan hover:scale-110 transition-all cursor-pointer"><i class="fab fa-telegram-plane"></i></div>
+                            <div class="w-16 h-16 bg-pdp-dark rounded-2xl flex items-center justify-center text-3xl text-pdp-cyan hover:scale-110 transition-all cursor-pointer"><i class="fab fa-instagram"></i></div>
+                            <div class="w-16 h-16 bg-pdp-dark rounded-2xl flex items-center justify-center text-3xl text-pdp-cyan hover:scale-110 transition-all cursor-pointer"><i class="fab fa-youtube"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // Copy Code Function
+        function copyCode(btn) {
+            const container = btn.closest('.code-container');
+            const code = container.querySelector('code').innerText;
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(code).then(() => showSuccess(btn));
+            } else {
+                const textarea = document.createElement('textarea');
+                textarea.value = code;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showSuccess(btn);
+            }
+        }
+
+        function showSuccess(btn) {
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check text-green-400"></i> Ko\'chirildi!';
+            setTimeout(() => { btn.innerHTML = originalHTML; }, 2000);
+        }
+
+        // Slider Logic
+        (function() {
+            hljs.highlightAll();
+
+            let currentSlide = 0;
+            const wrapper = document.getElementById('slidesWrapper');
+            const counter = document.getElementById('slide-counter');
+            const slides = document.querySelectorAll('.slide');
+            const total = slides.length;
+
+            function update() {
+                wrapper.style.transform = `translateX(-${currentSlide * 100}%)`;
+                counter.innerText = `${String(currentSlide + 1).padStart(2, '0')} / ${total}`;
+
+                // Trigger animations for current slide
+                const activeSlide = slides[currentSlide];
+                const items = activeSlide.querySelectorAll('h1, h2, h4, p, .code-container, .pygame-window, .independent-work');
+
+                items.forEach((item, i) => {
+                    item.style.opacity = '0';
+                    item.style.animation = 'none';
+                    setTimeout(() => {
+                        item.style.animation = `slideInRight 0.6s ease-out ${i * 0.1}s forwards`;
+                    }, 50);
+                });
+            }
+
+            function nextSlide() { if(currentSlide < total - 1) { currentSlide++; update(); } }
+            function prevSlide() { if(currentSlide > 0) { currentSlide--; update(); } }
+
+            document.getElementById('btn-next').addEventListener('click', nextSlide);
+            document.getElementById('btn-prev').addEventListener('click', prevSlide);
+
+            document.addEventListener('keydown', (e) => {
+                if(e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+                if(e.key === 'ArrowLeft') prevSlide();
+            });
+
+            // Touch Swipe Logic
+            let touchStartX = 0;
+            const touchArea = document.getElementById('touchArea');
+            touchArea.addEventListener('touchstart', e => touchStartX = e.changedTouches[0].screenX, {passive: true});
+            touchArea.addEventListener('touchend', e => {
+                let touchEndX = e.changedTouches[0].screenX;
+                if (touchStartX - touchEndX > 50) nextSlide();
+                if (touchEndX - touchStartX > 50) prevSlide();
+            }, {passive: true});
+
+            update();
+        })();
+    </script>
+</body>
+</html>
